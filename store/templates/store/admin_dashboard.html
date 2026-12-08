@@ -1,0 +1,234 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <span class="badge rounded-pill bg-dark text-warning px-3 py-2 mb-2"><i class="bi bi-shield-check me-1"></i>ADMIN WORKSPACE</span>
+        <h2 class="fw-bold mb-0" style="letter-spacing:-0.02em;">Store Operations &amp; Control</h2>
+    </div>
+    <button class="btn btn-qb" data-bs-toggle="collapse" data-bs-target="#addDishCollapse">
+        <i class="bi bi-plus-circle me-1"></i>Add New Dish
+    </button>
+</div>
+
+<!-- KPI Summary Strip -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="qb-card p-4 d-flex align-items-center gap-3">
+            <div class="rounded-4 d-flex align-items-center justify-content-center fs-4" style="width:52px;height:52px;background:#fff1ef;color:#ff4f38;">
+                <i class="bi bi-bag-check-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Filtered Orders</div>
+                <div class="fs-3 fw-bold">{{ orders|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="qb-card p-4 d-flex align-items-center gap-3">
+            <div class="rounded-4 d-flex align-items-center justify-content-center fs-4" style="width:52px;height:52px;background:#ecfdf5;color:#059669;">
+                <i class="bi bi-egg-fried"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Active Menu Dishes</div>
+                <div class="fs-3 fw-bold">{{ foods|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="qb-card p-4 d-flex align-items-center gap-3">
+            <div class="rounded-4 d-flex align-items-center justify-content-center fs-4" style="width:52px;height:52px;background:#eff6ff;color:#2563eb;">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Registered Accounts</div>
+                <div class="fs-3 fw-bold">{{ users|length }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Collapsible Add Dish Form -->
+<div class="collapse show mb-4" id="addDishCollapse">
+    <div class="qb-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-plus-square-dotted me-2 text-danger"></i>Add Menu Item</h5>
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_food">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Dish Name</label>
+                <input name="name" class="form-control" placeholder="e.g. Paneer Tikka Wrap" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Category</label>
+                <input name="category" class="form-control" placeholder="e.g. Wraps" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Price (₹)</label>
+                <input name="price" type="number" step="0.01" class="form-control" placeholder="199.00" required>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-muted">Image URL</label>
+                <input name="image" class="form-control" placeholder="https://images.unsplash.com/...">
+            </div>
+            <div class="col-md-10">
+                <input name="description" class="form-control" placeholder="Short appetizing description of ingredients &amp; serving...">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-qb">Save Dish</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Live Orders Management -->
+<div class="qb-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Live Order Queue</h5>
+            <div class="d-flex gap-1 flex-wrap mt-2">
+                <a href="?status=All" class="qb-pill py-1 px-3 small {% if request.GET.status == 'All' or not request.GET.status %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">All</a>
+                <a href="?status=Order Placed" class="qb-pill py-1 px-3 small {% if request.GET.status == 'Order Placed' %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">Placed</a>
+                <a href="?status=Preparing" class="qb-pill py-1 px-3 small {% if request.GET.status == 'Preparing' %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">Preparing</a>
+                <a href="?status=Out for Delivery" class="qb-pill py-1 px-3 small {% if request.GET.status == 'Out for Delivery' %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">Out for Delivery</a>
+                <a href="?status=Delivered" class="qb-pill py-1 px-3 small {% if request.GET.status == 'Delivered' %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">Delivered</a>
+                <a href="?status=Cancelled" class="qb-pill py-1 px-3 small {% if request.GET.status == 'Cancelled' %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">Cancelled</a>
+            </div>
+        </div>
+        {% if orders %}
+        <form method="post" onsubmit="return confirm('Delete all orders permanently?')">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear_orders">
+            <button class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-trash3 me-1"></i>Clear All Orders</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="text-muted small text-uppercase bg-light">
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Fulfillment</th>
+                    <th class="text-end">Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for o in orders %}
+                <tr>
+                    <td>
+                        <span class="fw-bold">#{{ o.id }}</span>
+                        <div class="small text-muted">{{ o.created_at|date:"M d, H:i" }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ o.user.name|default:"Customer" }}</div>
+                        <div class="small text-muted">{{ o.user.email }}</div>
+                    </td>
+                    <td class="fw-bold text-dark">₹{{ o.total_amount }}</td>
+                    <td>
+                        <span class="qb-badge-soft {% if o.payment_status == 'Paid' %}bg-success-subtle text-success{% elif o.payment_status == 'Refunded' %}bg-warning-subtle text-warning-emphasis{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                            {{ o.payment_method }} &bull; {{ o.payment_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="qb-badge-soft {% if o.status == 'Delivered' %}bg-success-subtle text-success{% elif o.status == 'Cancelled' %}bg-danger-subtle text-danger{% else %}bg-primary-subtle text-primary{% endif %}">
+                            {{ o.status }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <form method="post" class="d-inline-flex gap-2 align-items-center">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="order_id" value="{{ o.id }}">
+                            <select name="status" class="form-select form-select-sm" style="width:auto;">
+                                <option value="Order Placed" {% if o.status == 'Order Placed' %}selected{% endif %}>Order Placed</option>
+                                <option value="Preparing" {% if o.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option value="Out for Delivery" {% if o.status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                                <option value="Delivered" {% if o.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="Cancelled" {% if o.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                            <select name="payment_status" class="form-select form-select-sm" style="width:auto;">
+                                <option value="Pending" {% if o.payment_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Paid" {% if o.payment_status == 'Paid' %}selected{% endif %}>Paid</option>
+                                <option value="Refunded" {% if o.payment_status == 'Refunded' %}selected{% endif %}>Refunded</option>
+                            </select>
+                            <button class="btn btn-dark btn-sm rounded-3 px-3">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No orders match this filter.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Bottom Split: Menu Catalog & Customer Directory -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="qb-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Menu Catalog</h5>
+                <span class="badge bg-light text-dark border rounded-pill px-3">{{ foods|length }} items</span>
+            </div>
+            <div class="d-flex flex-column gap-2" style="max-height:380px;overflow-y:auto;">
+            {% for f in foods %}
+                <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 border bg-light bg-opacity-50">
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="{{ f.image|default:'https://placehold.co/100x100?text=Food' }}" class="rounded-3" style="width:44px;height:44px;object-fit:cover;">
+                        <div>
+                            <div class="fw-semibold small">{{ f.name }}</div>
+                            <span class="text-muted" style="font-size:0.78rem;">{{ f.category }} &bull; <strong class="text-dark">₹{{ f.price }}</strong></span>
+                        </div>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_food">
+                        <input type="hidden" name="food_id" value="{{ f.id }}">
+                        <button class="btn btn-sm btn-outline-danger rounded-3" title="Delete Dish"><i class="bi bi-trash3"></i></button>
+                    </form>
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="qb-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Customer Accounts</h5>
+                <span class="badge bg-light text-dark border rounded-pill px-3">{{ users|length }} users</span>
+            </div>
+            <div class="d-flex flex-column gap-2" style="max-height:380px;overflow-y:auto;">
+            {% for u in users %}
+                <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 border bg-light bg-opacity-50">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width:38px;height:38px;background:var(--qb-dark);">
+                            {{ u.email|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">
+                                {{ u.name|default:"User" }}
+                                {% if u.is_admin %}<span class="badge bg-warning text-dark ms-1">Admin</span>{% endif %}
+                            </div>
+                            <div class="text-muted" style="font-size:0.78rem;">{{ u.email }}</div>
+                        </div>
+                    </div>
+                    {% if u.email != 'admin@quickbite.com' %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_user">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <button class="btn btn-sm btn-outline-danger rounded-3" title="Remove User"><i class="bi bi-person-x"></i></button>
+                    </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

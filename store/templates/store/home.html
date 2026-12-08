@@ -1,0 +1,68 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="qb-card p-4 p-md-5 mb-4 border-0" style="background: linear-gradient(135deg, #111827 0%, #1f2937 100%); color: #fff;">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(255,79,56,0.2); color: #ff8575;">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Free Delivery on Orders Above ₹500
+            </span>
+            <h1 class="fw-bold display-6 mb-2" style="letter-spacing:-0.02em;">Fresh, Hot &amp; Delivered Fast.</h1>
+            <p class="text-white-50 mb-0">Handcrafted vegetarian meals, wood-fired pizzas, and signature bowls prepared fresh to order.</p>
+        </div>
+        <div class="col-lg-5">
+            <form method="get" class="bg-white p-2 rounded-4 d-flex gap-2 shadow">
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                <input name="search" value="{{ search }}" class="form-control border-0 shadow-none" placeholder="Search burgers, biryani, coffee...">
+                <button class="btn btn-qb px-4"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="?category=All" class="qb-pill {% if selected_category == 'All' %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">All Dishes</a>
+        {% for c in categories %}
+            <a href="?category={{ c }}" class="qb-pill {% if selected_category == c %}qb-pill-active{% else %}qb-pill-inactive{% endif %}">{{ c }}</a>
+        {% endfor %}
+    </div>
+    <span class="text-muted small fw-medium">Showing {{ foods|length }} item{{ foods|length|pluralize }}</span>
+</div>
+
+<div class="row g-4">
+    {% for f in foods %}
+    <div class="col-md-6 col-lg-4">
+        <div class="qb-card qb-food-card h-100 overflow-hidden d-flex flex-column">
+            <div class="position-relative">
+                <img src="{{ f.image|default:'https://placehold.co/600x400?text=QuickBite' }}" class="w-100" style="height:210px;object-fit:cover;">
+                <span class="position-absolute top-0 start-0 m-3 badge bg-white text-dark shadow-sm rounded-pill px-3 py-2 fw-semibold">
+                    {{ f.category }}
+                </span>
+            </div>
+            <div class="p-4 d-flex flex-column flex-grow-1">
+                <h5 class="fw-bold mb-1">{{ f.name }}</h5>
+                <p class="text-muted small mb-4">{{ f.description }}</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                    <div>
+                        <span class="text-muted small d-block">Price</span>
+                        <span class="fw-bold fs-5 text-dark">₹{{ f.price }}</span>
+                    </div>
+                    <a href="{% url 'add_to_cart' f.id %}" class="btn btn-qb btn-sm px-3 py-2">
+                        <i class="bi bi-plus-lg me-1"></i>Add to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="qb-card p-5 text-center">
+            <i class="bi bi-search fs-1 text-muted mb-2 d-block"></i>
+            <h5 class="fw-bold">No dishes matched your search</h5>
+            <p class="text-muted small mb-3">Try clearing your filters or searching for another item.</p>
+            <a href="{% url 'home' %}" class="btn btn-qb btn-sm">Reset Filters</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

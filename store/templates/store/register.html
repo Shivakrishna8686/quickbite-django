@@ -1,0 +1,35 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="qb-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-4 text-white fs-4 mb-3" style="width:52px;height:52px;background:var(--qb-primary);">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Create Account</h4>
+                <p class="text-muted small">Join QuickBite Express in seconds</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Full Name</label>
+                    <input name="name" class="form-control" placeholder="e.g. Shiva Kumar" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Email Address</label>
+                    <input name="email" type="email" class="form-control" placeholder="you@example.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-muted">Password</label>
+                    <input name="password" type="password" class="form-control" placeholder="Create a password" required>
+                </div>
+                <button class="btn btn-qb w-100 py-2">Create Account</button>
+            </form>
+            <div class="text-center mt-4 small text-muted">
+                Already have an account? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color:var(--qb-primary);">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

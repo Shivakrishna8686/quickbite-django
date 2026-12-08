@@ -1,0 +1,31 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="qb-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-4 text-white fs-4 mb-3" style="width:52px;height:52px;background:var(--qb-primary);">
+                    <i class="bi bi-fire"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Welcome Back</h4>
+                <p class="text-muted small">Sign in to order or manage your kitchen</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Email Address</label>
+                    <input name="email" type="email" class="form-control" value="admin@quickbite.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-muted">Password</label>
+                    <input name="password" type="password" class="form-control" value="admin123" required>
+                </div>
+                <button class="btn btn-qb w-100 py-2">Sign In</button>
+            </form>
+            <div class="text-center mt-4 small text-muted">
+                New to QuickBite? <a href="{% url 'register' %}" class="fw-semibold text-decoration-none" style="color:var(--qb-primary);">Create an account</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
